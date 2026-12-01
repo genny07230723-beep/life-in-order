@@ -1,5 +1,5 @@
-import {Vault, STORAGE_KEY, LEGACY_KEY, MAX_BYTES, FORMAT, validateDB, parseJSON, openBackup, encryptDB, sealBackup} from './vault.js';
-import {createViews} from './views.js';
+import {Vault, STORAGE_KEY, LEGACY_KEY, MAX_BYTES, FORMAT, validateDB, parseJSON, openBackup, encryptDB, sealBackup} from './vault.js?v=3.1';
+import {createViews} from './views.js?v=3.1';
 
 const $=id=>document.getElementById(id);
 const state={db:Object.create(null),mode:'month'};

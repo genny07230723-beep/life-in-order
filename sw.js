@@ -1,6 +1,6 @@
 // Cache public application assets only, never records or backups.
-const CACHE='life-v3-security-2';
-const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./style.css','./app.js','./vault.js','./views.js'];
+const CACHE='life-v3-security-3';
+const ASSETS=['./','./index.html','./?v=3.1','./manifest.json','./icon-192.png','./icon-512.png','./style.css?v=3.1','./app.js?v=3.1','./vault.js?v=3.1','./views.js?v=3.1'];
 const assetURLs=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 // Existing secure workers wait for old tabs to close, avoiding mixed code versions.
