@@ -8,7 +8,7 @@
 <body><header><small>L I F E　I N　O R D E R</small><h1>日子有序</h1><p>不記帳財務管理術</p></header>
 <noscript>請啟用 JavaScript 才能使用本機加密與財務計算。</noscript>
 <section id="gate" class="card gate">
-<h2 id="gate-title">正在檢查安全儲存</h2><p id="notice" role="status" aria-live="polite"></p>
+<h2 id="gate-title">正在開啟帳本</h2><p id="notice" role="status" aria-live="polite"></p>
 <form id="unlock-form" hidden>
 <label>解鎖密碼<input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
 <label id="confirm-label" hidden>再次輸入密碼<input id="password-confirm" type="password" autocomplete="new-password" maxlength="256"></label>
@@ -17,13 +17,14 @@
 <button id="unlock" class="primary" type="submit">解鎖</button>
 </form></section>
 <div id="app" hidden>
-<nav aria-label="主要功能"><button id="monthly">每月財務</button><button id="annual">年度總覽</button><button id="backup">備份</button><button id="restore">還原</button><button id="lock">鎖定</button><button id="change-password">更改密碼</button></nav>
+<nav aria-label="主要功能"><button id="monthly">每月財務</button><button id="annual">年度總覽</button><button id="backup">備份</button><button id="restore">還原</button></nav>
+<details><summary>保護設定（可選）</summary><div class="actions"><button id="protection">啟用密碼保護</button><button id="lock" hidden>鎖定</button><button id="change-password" hidden>更改密碼</button></div></details>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <div id="status" role="status" aria-live="polite"></div>
 <section><label>年度 <select id="year"></select></label> <label>月份 <select id="month"></select></label></section>
 <main id="main"></main></div>
-<details><summary>資料與隱私說明</summary><p>財務紀錄只保存在目前瀏覽器，以密碼加密；本 APP 不會傳送金額或密碼，也沒有廣告、分析追蹤或雲端同步。載入網站時，GitHub Pages 仍會接收連線所需資訊（例如 IP 位址）。</p><p>切到背景會鎖定，閒置 5 分鐘也會鎖定。請使用獨有的長密碼；密碼無法重設或代為找回。新備份也是加密檔，還原時需要備份當時的密碼。更改密碼不會改變以前備份的密碼。</p><p>加密無法防止已解鎖裝置上的惡意軟體、惡意瀏覽器擴充功能或遭竄改的網站程式。此版本與同帳號其他 GitHub Pages 專案共用網域；正式提供客戶使用前，應遷移至獨立網域並完成安全審查。</p><p>清除瀏覽器資料可能讓紀錄消失，請定期備份並安全保存。本版不提供清空紀錄按鈕，以免誤刪；需要移除時請先備份，再使用瀏覽器的網站資料設定。</p></details>
-<footer>金額為新台幣。安全版 3.0 · 請定期保存加密備份。</footer>
+<details><summary>資料與隱私說明</summary><p>預設直接開啟，財務紀錄不加密，只儲存在目前瀏覽器。拿到已解鎖裝置的人可能看到紀錄；你可以在「保護設定」自行啟用密碼保護。本 APP 不會傳送金額或密碼，也沒有廣告、分析追蹤或雲端同步。載入網站時，GitHub Pages 仍會接收連線所需資訊（例如 IP 位址）。</p><p>只有啟用密碼保護後，切到背景或閒置 5 分鐘才會鎖定。已經加密的紀錄需用原密碼解鎖，再選「關閉密碼保護」，全部紀錄會保留並改為直接開啟。密碼無法代為找回。</p><p>備份可自行選擇一般或加密，與帳本是否設定密碼無關。加密備份使用你當次設定的備份密碼；更改或關閉帳本密碼都不會改變舊備份的密碼。一般備份內含可讀取的金額，請妥善保管。</p><p>密碼加密無法防止已解鎖裝置上的惡意軟體、惡意擴充功能或遭竄改的網站程式。此版本與同帳號其他 Pages 專案共用網域，正式提供客戶使用前仍需獨立網域與安全審查。</p><p>請勿清除瀏覽器資料或使用私密瀏覽作長期紀錄，並定期備份。APP 不會自動刪除紀錄；還原會取代目前紀錄，請先備份。</p></details>
+<footer>金額為新台幣。簡易版 3.1 · 資料存於此瀏覽器，請定期備份。</footer>
 <dialog id="modal" class="dialog"><form id="modal-form"><h2 id="modal-title"></h2><p id="modal-help"></p><div id="modal-fields"></div><p id="modal-error" class="error" role="alert"></p><div class="actions"><button id="modal-submit" class="primary" type="submit">確認</button><button id="modal-cancel" type="button">取消</button></div></form></dialog>
 <div id="curtain" hidden>正在鎖定並完成加密儲存…</div>
 </body></html>

@@ -1,5 +1,6 @@
-// No password or plaintext financial data is persisted by this module.
+// Plain local mode is the default; password encryption is an explicit choice.
 export const FORMAT = 'life-in-order-encrypted';
+export const PLAIN_FORMAT = 'life-in-order-local';
 export const ITERATIONS = 600000;
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const LEGACY_KEY = 'life-in-order-v1';
@@ -59,16 +60,28 @@ export async function openBackup(envelope, password) {
   validateEnvelope(envelope);
   return decryptDB(envelope, await deriveKey(password, envelope.salt));
 }
+export async function sealBackup(data,password) {
+  validatePassword(password);
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+  return encryptDB(data,await deriveKey(password,salt),salt);
+}
 export class Vault {
-  constructor(storage) { this.storage=storage; this.raw=storage.getItem(STORAGE_KEY); this.key=null; this.salt=null; }
+  constructor(storage) { this.storage=storage; this.raw=storage.getItem(STORAGE_KEY); this.legacyRaw=storage.getItem(LEGACY_KEY); this.key=null; this.salt=null; }
+  get protected() { return this.raw!==null && parseJSON(this.raw).format===FORMAT; }
+  loadPlain() {
+    if(this.raw===null) return this.legacyRaw===null?Object.create(null):validateDB(parseJSON(this.legacyRaw));
+    const record=parseJSON(this.raw);
+    if(record.format!==PLAIN_FORMAT||record.version!==1) fail('資料需要解鎖或格式不正確，原有紀錄未變更');
+    return validateDB(record.data);
+  }
   async create(password, data) {
-    if (this.raw !== null) fail('已存在資料，請先解鎖');
+    if (this.raw !== null) this.loadPlain(); // Refuse to replace an existing encrypted/corrupt record.
     validatePassword(password);
     const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
     const key=await deriveKey(password,salt);
     const envelope=await encryptDB(data,key,salt);
     await decryptDB(envelope,key); // Verify the encrypted migration before any plaintext can be removed.
-    await this.commit(JSON.stringify(envelope)); this.key=key; this.salt=salt;
+    await this.commit(JSON.stringify(envelope)); this.key=key; this.salt=salt; this.retireLegacy();
   }
   async unlock(password) {
     const raw=this.storage.getItem(STORAGE_KEY);
@@ -81,6 +94,7 @@ export class Vault {
   async commit(raw) {
     const write=()=>{
       if (this.storage.getItem(STORAGE_KEY) !== this.raw) fail('另一個分頁已更新資料，請重新解鎖後再試');
+      if(this.raw===null && this.storage.getItem(LEGACY_KEY)!==this.legacyRaw) fail('舊版資料已在其他分頁變更，請重新開啟');
       this.storage.setItem(STORAGE_KEY,raw);
       if (this.storage.getItem(STORAGE_KEY) !== raw) fail('無法確認儲存成功');
       this.raw=raw;
@@ -89,11 +103,28 @@ export class Vault {
     else write();
   }
   async save(data) {
-    if (!this.key) fail('請先解鎖');
-    const raw=JSON.stringify(await encryptDB(data,this.key,this.salt));
+    if (this.protected && !this.key) fail('請先解鎖');
+    const clean=validateDB(data);
+    const raw=this.protected?JSON.stringify(await encryptDB(clean,this.key,this.salt)):
+      JSON.stringify({format:PLAIN_FORMAT,version:1,data:clean});
     this.pending=raw;
     await this.commit(raw);
     this.pending=null;
+    this.retireLegacy();
+  }
+  retireLegacy() {
+    // Retire only the exact source after its full replacement has been written and verified.
+    if(this.legacyRaw!==null&&this.storage.getItem(LEGACY_KEY)===this.legacyRaw){
+      this.storage.removeItem(LEGACY_KEY);this.legacyRaw=null;
+    }
+  }
+  async disablePassword(currentPassword,data) {
+    if(!this.protected||!this.key) fail('請先解鎖');
+    await openBackup(validateEnvelope(parseJSON(this.raw)),currentPassword);
+    const raw=JSON.stringify({format:PLAIN_FORMAT,version:1,data:validateDB(data)});
+    // A single atomic replacement: no delete-first transition or empty intermediate record.
+    await this.commit(raw);
+    this.lock(); this.pending=null;
   }
   async changePassword(currentPassword,newPassword,data) {
     validatePassword(newPassword);

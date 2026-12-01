@@ -1,5 +1,5 @@
 // Cache public application assets only, never records or backups.
-const CACHE='life-v3-security-1';
+const CACHE='life-v3-security-2';
 const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./style.css','./app.js','./vault.js','./views.js'];
 const assetURLs=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
