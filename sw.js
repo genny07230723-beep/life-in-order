@@ -1,1 +1,14 @@
-const C='life-v2-tree';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('life-v')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+// Cache public application assets only, never records or backups.
+const CACHE='life-v3-security-1';
+const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./style.css','./app.js','./vault.js','./views.js'];
+const assetURLs=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
+// Existing secure workers wait for old tabs to close, avoiding mixed code versions.
+self.addEventListener('activate',event=>event.waitUntil(
+  caches.keys().then(keys=>Promise.all(keys.filter(key=>/^life-v(?:2-tree|3-security-\d+)$/.test(key)&&key!==CACHE).map(key=>caches.delete(key))))
+    .then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET'||!assetURLs.has(event.request.url))return;
+  event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(event.request))||fetch(event.request)));
+});

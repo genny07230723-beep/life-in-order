@@ -1,0 +1,7 @@
+node_modules/
+work/
+*.zip
+*備份*.json
+*backup*.json
+!package.json
+!manifest.json
